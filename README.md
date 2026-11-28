@@ -1,4 +1,7 @@
+
+
 # Nano App Transfer
+[![Watch the demo](https://img.youtube.com/vi/VBgl6ZICQyY/0.jpg)](https://www.youtube.com/watch?v=VBgl6ZICQyY) 
 
 Install and update NanoApps on an iPod nano over Bluetooth. **Nano App Transfer** is the Mac sender. **App Transfer** is the Nano receiver. After installing the receiver once over USB, you can send other apps wirelessly.
 

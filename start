@@ -259,7 +259,7 @@ DEVTOOLS = (("sg_raw", _SG3), ("sg_start", _SG3), ("rsync", "rsync"),
             ("eject", "util-linux"), ("fsck.vfat", _DOSFS), ("mount", "util-linux"))
 
 
-def ensure_build_deps():
+def ensure_build_deps(*, install_missing=True):
     """Auto-detect the host prerequisites needed to BUILD (ARM gcc, make, git, a
     host C compiler, cargo, Pillow) plus the stock LVGL + Font Awesome checkouts.
     A fast no-op when everything's present. Otherwise it lists what's missing and
@@ -324,6 +324,8 @@ def ensure_build_deps():
     for label, cmd, runner in plan:
         note = "" if runner else "   (install manually)"
         print(f"  - {label}{note}" + (f"\n        {cmd}" if cmd and runner else ""))
+    if not install_missing:
+        sys.exit("Run ./start deps in Terminal to install the missing build dependencies.")
     manual = [l for l, _, r in plan if r is None]
     if all(r is None for _, _, r in plan):
         sys.exit("none of the above can be auto-installed here — install them, then re-run.")
@@ -1649,6 +1651,7 @@ def main():
     sp = sub.add_parser("package", help="build a standalone prebuilt app ZIP (no device needed)")
     sp.add_argument("target")
     sp.add_argument("--output", type=Path, help="ZIP destination (default: build/packages/APP.zip)")
+    sp.add_argument("--no-install-deps", action="store_true", help="report missing dependencies without installing them")
     sp = sub.add_parser("peek");   sp.add_argument("addr"); sp.add_argument("n", nargs="?", default="0x200")
     sp = sub.add_parser("trace");  sp.add_argument("n", nargs="?", type=int, default=48)
     sub.add_parser("eject")
@@ -1679,7 +1682,7 @@ def main():
     if args.cmd == "build":
         cmd_build(args); return
     if args.cmd == "package":
-        ensure_build_deps()
+        ensure_build_deps(install_missing=not args.no_install_deps)
         from build_apps import app_path
         from package_app import package_app
         folder = app_path(args.target)

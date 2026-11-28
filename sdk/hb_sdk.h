@@ -212,6 +212,12 @@ uint32_t hb_fs_size_at(const char *path, int volume);
 /* hb_fs_read on the disk volume in <= 256 KB read calls (for large images). */
 uint32_t hb_fs_read_chunked(const char *path, void *buf, uint32_t max_size);
 
+/* Sequential reader with its own object and cache. One reader can remain
+   open across UI ticks while other filesystem operations run. */
+bool hb_fs_reader_open(const char *path);
+uint32_t hb_fs_reader_read(void *buf, uint32_t size);
+void hb_fs_reader_close(void);
+
 /* Directory iteration. Opaque storage; pass the same hb_dir_t through
    open / next / close. Caller owns the buffer.
 
